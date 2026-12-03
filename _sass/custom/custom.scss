@@ -103,6 +103,249 @@ kbd,
     letter-spacing: normal;
     text-transform: none;
   }
+
+  // 페이지 맨 위의 한 줄 요약
+  .summary {
+    margin: 1.2rem 0 1.6rem;
+    padding: 0.9rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.7;
+    border-left: 4px solid $link-color;
+    border-radius: 0 6px 6px 0;
+    background-color: rgba($link-color, 0.08);
+  }
+
+  // 개념 카드: 소주제 하나를 한 덩어리로 묶는다
+  .card {
+    margin: 1.1rem 0 1.6rem;
+    padding: 1.1rem 1.3rem 0.9rem;
+    border: 1px solid $border-color;
+    border-radius: 10px;
+    background-color: $sidebar-color;
+
+    > h3:first-child {
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.5rem;
+      font-size: 1.15rem;
+      border-bottom: 1px solid $border-color;
+    }
+
+    > :last-child {
+      margin-bottom: 0.3rem;
+    }
+
+    // 카드 안의 코드 · 표는 카드 배경과 구분되게
+    div.highlighter-rouge,
+    .table-wrapper {
+      margin-top: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+  }
+
+  // 카드 안의 꼬리표: 개념 · 형식 · 예시 · 주의할 점
+  .lbl {
+    display: inline-block;
+    margin: 0.7rem 0 0.35rem;
+    padding: 0.05rem 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: $link-color;
+    border-radius: 4px;
+    background-color: rgba($link-color, 0.12);
+  }
+
+  .lbl-warn {
+    color: $red-200;
+    background-color: rgba($red-200, 0.12);
+  }
+
+  .lbl-ok {
+    color: $green-200;
+    background-color: rgba($green-200, 0.14);
+  }
+
+  // 줄은 어절 단위로 바뀌게 한다 (한글 단어 중간에서 꺾이지 않게)
+  p,
+  li,
+  td,
+  th,
+  summary,
+  h1,
+  h2,
+  h3,
+  h4 {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  // 마지막 줄에 한두 어절만 남지 않게 줄 길이를 고르게 한다
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  .summary {
+    text-wrap: balance;
+  }
+
+  // 코드 블록: 테마의 진한 안쪽 테두리를 지우고 옅은 바깥 테두리만 둔다
+  div.highlighter-rouge,
+  figure.highlight {
+    border: 1px solid $border-color;
+    border-radius: 8px;
+  }
+
+  div.highlighter-rouge div.highlight,
+  figure.highlight pre {
+    border: 0;
+  }
+
+  pre.highlight,
+  .highlight pre {
+    padding: 0.85rem 1rem;
+  }
+
+  // 표: 머리 줄을 구분하고 줄 사이를 넉넉하게
+  th {
+    font-weight: 700;
+    background-color: rgba($link-color, 0.07);
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.8rem;
+  }
+
+  // 목차 상자
+  details.toc-box {
+    background-color: $sidebar-color;
+
+    ul,
+    ol {
+      margin-top: 0.3rem;
+    }
+
+    li {
+      margin-bottom: 0.15rem;
+    }
+  }
+
+  // 긴 줄글이 너무 넓게 퍼지지 않게
+  > p,
+  > ul,
+  > ol {
+    max-width: 46rem;
+  }
+}
+
+// 오른쪽에 따라다니는 페이지 목차
+// assets/js/page-toc.js가 본문의 h2 · h3으로 만들어 body 끝에 붙인다.
+// 좁은 화면에서는 숨기고, 본문 맨 위의 목차 상자(.toc-box)가 대신 보인다.
+.page-toc {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  body.has-page-toc {
+    --nav-w: 16.5rem;
+    --content-w: 54rem;
+    --toc-w: 15rem;
+    // 화면이 세 칸의 합보다 넓으면 남는 폭을 양쪽에 나눈다
+    --layout-offset: max(0px, calc((100vw - 85.5rem) / 2));
+    --main-w: min(var(--content-w), calc(100vw - var(--nav-w) - var(--toc-w)));
+
+    .side-bar {
+      width: calc(var(--layout-offset) + var(--nav-w));
+      min-width: var(--nav-w);
+    }
+
+    .side-bar + .main {
+      margin-left: calc(var(--layout-offset) + var(--nav-w));
+    }
+
+    .main {
+      max-width: var(--main-w);
+    }
+
+    // 오른쪽 목차가 있으면 본문 맨 위의 목차 상자는 숨긴다
+    .main-content details.toc-box {
+      display: none;
+    }
+
+    .page-toc {
+      display: block;
+      position: fixed;
+      top: 5.25rem;
+      left: calc(var(--layout-offset) + var(--nav-w) + var(--main-w) + 0.5rem);
+      width: calc(var(--toc-w) - 1.5rem);
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      padding: 0 0.25rem 1rem 0;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .page-toc-title {
+      margin: 0 0 0.6rem;
+      padding-left: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: $grey-dk-000;
+    }
+
+    .page-toc ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-left: 1px solid $border-color;
+    }
+
+    .page-toc li {
+      margin: 0;
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    .page-toc a {
+      display: block;
+      margin-left: -1px;
+      padding: 0.22rem 0.5rem 0.22rem 0.75rem;
+      color: $grey-dk-000;
+      text-decoration: none;
+      background-image: none;
+      border-left: 2px solid transparent;
+      word-break: keep-all;
+
+      &:hover {
+        color: $link-color;
+      }
+
+      &.is-active {
+        font-weight: 700;
+        color: $link-color;
+        border-left-color: $link-color;
+      }
+    }
+
+    .page-toc-h2 a {
+      font-weight: 600;
+      color: $body-text-color;
+    }
+
+    .page-toc-h3 a {
+      padding-left: 1.5rem;
+    }
+  }
 }
 
 // 머리 영역의 화면 모드 버튼
