@@ -181,6 +181,12 @@ kbd,
     overflow-wrap: break-word;
   }
 
+  // keep-all 은 한글 글자 사이만 막는다. 괄호와 조사 · 낱말과 여는 괄호 사이는
+  // assets/js/keep-eojeol.js 가 이 span 으로 감싸 꺾이지 않게 한다.
+  .nb {
+    white-space: nowrap;
+  }
+
   // 마지막 줄에 한두 어절만 남지 않게 줄 길이를 고르게 한다
   p,
   li {
