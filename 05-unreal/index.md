@@ -22,7 +22,9 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 - 마우스로 시점을 돌린다.
 - 아래를 내려다보면 팔이 보이고, 움직일 때 애니메이션에 맞춰 흔들린다.
 - 바닥의 그림자도 애니메이션에 맞춰 움직인다.
-- 아이템 하나의 정보를 담은 데이터 에셋과 아이템 목록 표가 있다. 아직 화면에 보이는 것은 없고, 다음 단계의 픽업 아이템이 이 데이터를 읽는다.
+- 아이템 하나의 정보를 담은 데이터 에셋과 아이템 목록 표가 있다.
+- 레벨에 놓은 픽업이 그 표를 읽어 장난감 총알 모양을 입는다.
+- 캐릭터가 닿으면 화면 왼쪽 위에 노란 글자(`Attempting a pickup collision`)가 뜨고 픽업이 사라졌다가, 정한 시간(기본 4초) 뒤에 다시 나타난다.
 
 </div>
 
@@ -36,6 +38,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
     AGameModeBase  ←  AAdventureGameMode ( C++ )   ←  BP_AdventureGameMode ( 블루프린트 )
     UDataAsset     ←  UItemDefinition ( C++ )      :  DA_Pickup_001 ( 이 클래스의 인스턴스인 데이터 에셋 )
     FTableRowBase  ←  FItemData ( C++ 구조체 )     :  DT_PickupData ( 이 구조체를 줄로 갖는 데이터 테이블 )
+    AActor         ←  APickupBase ( C++ )          ←  BP_PickupBase ( 블루프린트. 레벨에 놓는 것 )
 
 게임이 시작되면
     게임 모드 BP_AdventureGameMode  →  디폴트 폰 클래스 BP_AdventureCharacter
@@ -51,11 +54,22 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 
 아이템의 데이터가 이어진 길
     DT_PickupData ( 표 )의 줄 pickup_001  ── ItemBase ──→  DA_Pickup_001  ── WorldMesh ( 경로만 ) ──→  SM_FoamBullet
+
+픽업이 표를 읽는 길
+    BP_PickupBase ( PickupItemID · PickupDataTable )  →  InitializePickup()  →  표의 줄  →  카드  →  메시를 불러와 입힘
+
+픽업의 부품 ( 붙은 순서 )
+    PickupMeshComponent
+    └ SphereComponent ( 겹침을 알아내는 구 )
+
+닿았을 때
+    구에 겹침  →  OnSphereBeginOverlap()  →  Cast<AAdventureCharacter>  →  숨기고 충돌 끔  →  SetTimer  →  RespawnTime 초 뒤 InitializePickup()
 ```
 
 - 기능은 C++ 클래스에 쓰고, 어떤 에셋을 쓸지는 그것을 상속한 블루프린트에서 고른다.
 - 캡슐과 몸 메시는 부모 `ACharacter`가 만든 것이고, 팔 메시와 카메라는 내 생성자에서 만들어 붙였다.
 - 아이템의 값은 코드가 아니라 표와 데이터 에셋에 둔다. 표의 줄은 데이터 에셋을 바로 들고 있고, 데이터 에셋은 메시를 경로로만 들고 있다가 필요할 때 올린다.
+- 픽업은 번호와 표만 알고 있다가 게임이 시작되면 표를 불러와 자기 줄을 읽는다. 집히면 없어지지 않고 숨었다가, 타이머가 때가 되면 같은 액터가 다시 값을 채워 나타난다.
 
 </div>
 
@@ -73,12 +87,17 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `AdventureCharacter.cpp`의 `Move()` · `Look()` | 입력 값 두 개를 이동 방향과 시점 회전으로 바꾼다 |
 | `Data\ItemData.h` (`EItemType` · `FItemText` · `FItemData`) | 아이템의 종류 열거체, 이름과 설명 구조체, 데이터 테이블의 한 줄이 되는 구조체(ID · 종류 · 글자 · 데이터 에셋 포인터) |
 | `ItemDefinition.h` (`UItemDefinition`) | 데이터 에셋의 틀. ID · 종류 · 글자와, 경로로만 들고 있는 스태틱 메시 |
+| `PickupBase.h` (`APickupBase`) | 번호 · 표 · 카드 · 메시 컴포넌트 · 구 · 다시 나타나는 설정(`bShouldRespawn` · `RespawnTime`) · 타이머 손잡이, `InitializePickup()` · `OnSphereBeginOverlap()` 선언 |
+| `PickupBase.cpp`의 생성자 | 메시와 구를 만들어 구를 메시에 붙이고 반지름을 정한다 |
+| `PickupBase.cpp`의 `InitializePickup()` | 표를 불러와 줄을 찾고, 카드를 새로 만들어 값을 옮기고, 메시를 불러와 입히고, 겹침 이벤트를 건다 |
+| `PickupBase.cpp`의 `OnSphereBeginOverlap()` | 닿은 것이 내 캐릭터인지 `Cast`로 확인하고, 숨기고 충돌을 끄고, 켜져 있으면 타이머를 건다 |
 | `AdventureGame.Build.cs` | 모듈 목록에 `EnhancedInput` |
 | `BP_AdventureGameMode` (블루프린트) | 디폴트 폰 클래스를 `BP_AdventureCharacter`로 지정 |
 | `BP_AdventureCharacter` (블루프린트) | 입력 에셋 넷, 몸 메시와 1인칭 메시의 `SKM_Manny_Simple`, 애니메이션 `ABP_Unarmed` 지정 |
 | `IMC_Adventure` (입력 매핑 컨텍스트) | `IMC_Default`를 복제하고 `IA_Look`에 마우스 XY 2D 축을 더했다. Y에만 부정을 걸었다 |
 | `DA_Pickup_001` (데이터 에셋) | ID `pickup_001`, 종류 Consumable, 이름과 설명, 메시 `SM_FoamBullet` |
 | `DT_PickupData` (데이터 테이블) | 줄 하나(`pickup_001`). 같은 값을 넣고 아이템 베이스로 `DA_Pickup_001`을 가리킨다 |
+| `BP_PickupBase` (블루프린트) | `APickupBase`를 상속해 `Content\FirstPerson\Blueprints\Pickups`에 만들었다. 레벨에 하나 놓고 `Pickup Item ID` `pickup_001` · `Pickup Data Table` `DT_PickupData` · `Should Respawn` 켜짐으로 정했다 |
 | 프로젝트 세팅 · 월드 세팅 | 게임 모드를 `BP_AdventureGameMode`로 지정 |
 
 </div>
@@ -93,6 +112,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | 두 번째 | C++ 캐릭터, 입력 에셋과 `IMC_Adventure`, 이동과 점프 | [2단계]({% link 05-unreal/docs/00.md %}#step-2), [3단계]({% link 05-unreal/docs/00.md %}#step-3) |
 | 세 번째 | 마우스 시점, 1인칭 카메라, 팔 메시, 애니메이션, 그림자 | [4단계]({% link 05-unreal/docs/00.md %}#step-4) |
 | 네 번째 | 아이템 데이터 구조체, 데이터 에셋 클래스, 데이터 에셋 하나와 데이터 테이블 하나 | [5단계]({% link 05-unreal/docs/00.md %}#step-5) |
+| 다섯 번째 | 표를 읽어 겉모습을 입는 픽업 액터, 겹침 감지, 숨기고 타이머로 다시 나타나기, 블루프린트로 만들어 레벨에 놓기 | [6단계]({% link 05-unreal/docs/00.md %}#step-6) |
 
 </div>
 
