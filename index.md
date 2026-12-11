@@ -12,7 +12,7 @@ nav_order: 0
 | 트랙 | 지금 단원 | 끝낸 단원 / 전체 |
 | --- | --- | --- |
 | [코딩 테스트]({% link 01-coding-test/index.md %}) | [풀이 형식과 복잡도 · 정수 범위]({% link 01-coding-test/cpp/01.md %}), [pair · auto · 람다 정렬]({% link 01-coding-test/cpp/03.md %}) | 0 / 13 |
-| [C++]({% link 02-cpp/index.md %}) | [클래스 · 상속]({% link 02-cpp/07.md %}) | 0 / 11 |
+| [C++]({% link 02-cpp/index.md %}) | [클래스 · 상속]({% link 02-cpp/07.md %}) | 2 / 11 |
 | [CS · 디자인 패턴]({% link 03-cs-patterns/index.md %}) | [함수 호출과 스택]({% link 03-cs-patterns/cs/02.md %}) | 1 / 14 |
 | [자체 엔진]({% link 04-engine/index.md %}) | [창을 Engine으로 옮기기]({% link 04-engine/build/02.md %}) | 2 / 18 |
 | [언리얼]({% link 05-unreal/index.md %}) | [시작하기]({% link 05-unreal/docs/00.md %}) (튜토리얼 6단계까지) | 0 / 16 |
