@@ -25,6 +25,9 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 - 아이템 하나의 정보를 담은 데이터 에셋과 아이템 목록 표가 있다.
 - 레벨에 놓은 픽업이 그 표를 읽어 장난감 총알 모양을 입는다.
 - 캐릭터가 닿으면 화면 왼쪽 위에 노란 글자(`Attempting a pickup collision`)가 뜨고 픽업이 사라졌다가, 정한 시간(기본 4초) 뒤에 다시 나타난다.
+- 레벨의 도구 픽업에 닿으면 캐릭터가 권총을 들고 팔과 몸의 애니메이션을 바꾼다.
+- 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 `Using the dart launcher!`가 보인다.
+- 에디터에서 픽업의 번호와 표를 넣으면 픽업이 바로 그 아이템의 모양을 입는다.
 
 </div>
 
@@ -71,6 +74,25 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
       →  InitializePickup()  ( 표나 번호가 없으면 아무것도 안 함, 줄이나 카드가 비면 값을 채우지 않고 끝, 메시를 입히고 충돌을 켬 )
       →  캐릭터가 구에 겹침  →  숨기고 충돌 끔
       →  RespawnTime 초 뒤 InitializePickup()  ( 겹침 등록은 그대로 )
+
+도구와 인벤토리의 상속 ( 왼쪽이 기반(부모), 오른쪽이 파생(자식) )
+    UItemDefinition  ←  UEquippableToolDefinition
+    AActor  ←  AEquippableToolBase  ←  ADartLauncher  ←  BP_DartLauncher
+    UActorComponent  ←  UInventoryComponent
+
+도구를 담는 곳
+    AAdventureCharacter  →  InventoryComponent
+      └ ToolInventory ( 도구 정의의 복사본 )
+    AAdventureCharacter  →  EquippedTool ( 장착한 도구 액터 )
+    AEquippableToolBase  →  OwningCharacter ( 도구를 든 캐릭터 )
+    DA_DartLauncher  →  ToolAsset ( BP_DartLauncher 클래스 )
+
+도구를 주웠을 때
+    구에 겹침  →  OnSphereBeginOverlap()  →  GiveItem()
+      →  AttachTool()  →  BindInputAction() ( 입력에 함수만 연결 )
+
+도구 입력이 흐르는 길
+    입력  →  UseAction ( Triggered )  →  Use()
 ```
 
 - 기능은 C++ 클래스에 쓰고, 어떤 에셋을 쓸지는 그것을 상속한 블루프린트에서 고른다.
@@ -78,6 +100,8 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 - 아이템의 값은 코드가 아니라 표와 데이터 에셋에 둔다. 표의 줄은 데이터 에셋의 경로를, 데이터 에셋은 메시의 경로를 들고 있다가 필요할 때 올린다.
 - 표의 줄이 카드를 가리키는 칸(`ItemBase`)도 경로만 들고 있다. 줄이나 카드가 비어 있으면 값을 채우지 않고 끝내고, 메시가 비면 메시만 입히지 않는다.
 - 픽업은 번호와 표만 알고 있다가 게임이 시작되면 표를 불러와 자기 줄을 읽는다. 집히면 없어지지 않고 숨었다가, 타이머가 때가 되면 같은 액터가 다시 값을 채워 나타난다.
+- 바닥 픽업은 표와 데이터 에셋을 읽어 겉모습을 입는다. 손에 드는 도구는 정의의 `ToolAsset`을 보고 새로 만들어 `HandGrip_R`에 붙인다.
+- 인벤토리에 같은 `ID`가 있으면 새 도구의 생성과 장착을 건너뛴다.
 
 </div>
 
@@ -99,7 +123,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `PickupBase.h` (`APickupBase`) | 번호 · 표 · 카드 · 메시 컴포넌트 · 구 · 다시 나타나는 설정(`bShouldRespawn` · `RespawnTime`) · 타이머 손잡이, `InitializePickup()` · `OnSphereBeginOverlap()` 선언 |
 | `PickupBase.cpp`의 생성자 | 메시와 구를 만들어 메시를 루트로 정하고, 구를 메시에 붙이고 반지름을 정하고, 구가 폰하고만 겹치게 한다 |
 | `PickupBase.cpp`의 `BeginPlay()` | 겹침 이벤트를 한 번만 걸고 `InitializePickup()`을 부른다 |
-| `PickupBase.cpp`의 `InitializePickup()` | 표를 불러와 줄을 찾고(없으면 끝), 카드를 꺼내(비면 끝) 새 카드에 값을 옮기고, 메시가 있을 때만 입히고, 보이게 하고 충돌을 켠다 |
+| `PickupBase.cpp`의 `InitializePickup()` | 표를 불러와 줄을 찾고(없으면 끝), 카드를 꺼내(비면 끝) 카드의 복사본을 만들고(`CreateItemCopy()`), 메시가 있을 때만 입히고, 보이게 하고 충돌을 켠다 |
 | `PickupBase.cpp`의 `OnSphereBeginOverlap()` | 닿은 것이 내 캐릭터인지 `Cast`로 확인하고, 숨기고 충돌을 끄고, 켜져 있으면 타이머를 건다 (겹침 등록을 푸는 줄은 없앴다) |
 | `AdventureGame.Build.cs` | 모듈 목록에 `EnhancedInput` |
 | `BP_AdventureGameMode` (블루프린트) | 디폴트 폰 클래스를 `BP_AdventureCharacter`로 지정 |
@@ -109,6 +133,21 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `DT_PickupData` (데이터 테이블) | 줄 하나(`pickup_001`). 같은 값을 넣고 아이템 베이스로 `DA_Pickup_001`을 가리킨다 |
 | `BP_PickupBase` (블루프린트) | `APickupBase`를 상속해 `Content\FirstPerson\Blueprints\Pickups`에 만들었다. 레벨에 하나 놓고 `Pickup Item ID` `pickup_001` · `Pickup Data Table` `DT_PickupData` · `Should Respawn` 켜짐으로 정했다 |
 | 프로젝트 세팅 · 월드 세팅 | 게임 모드를 `BP_AdventureGameMode`로 지정 |
+| `ItemDefinition.h` · `ItemDefinition.cpp` (`UItemDefinition`) | `CreateItemCopy()`를 선언하고 아이템 정의의 네 값을 새 객체에 옮기게 했다 |
+| `PickupBase.h` · `PickupBase.cpp` (`APickupBase`) | `PostEditChangeProperty()`로 에디터 값을 반영하고, `InitializePickup()`에서 가상 복사 함수를 쓰고, 캐릭터와 겹치면 `GiveItem()`을 부르게 했다 |
+| `EquippableToolDefinition.h` · `EquippableToolDefinition.cpp` | 도구 액터 클래스를 `ToolAsset`에 두고 `CreateItemCopy()`를 재정의했다 |
+| `EquippableToolBase.h` · `EquippableToolBase.cpp` | 도구의 메시, 애니메이션, 주인, 매핑 컨텍스트를 담고 `Use()`와 `BindInputAction()`의 기본 형태를 마련했다 |
+| `InventoryComponent.h` · `InventoryComponent.cpp` (`UInventoryComponent`) | 헤더에 도구 정의를 모을 `ToolInventory` 배열을 뒀다. `.cpp`는 마법사가 만든 그대로다 |
+| `AdventureCharacter.h` · `AdventureCharacter.cpp` | 인벤토리와 쓰기 액션, 장착 도구를 더했다. `GiveItem()`이 종류를 나누고 `AttachTool()`이 중복 확인, 도구 생성, 소켓과 애니메이션, 입력 연결을 맡게 했다 |
+| `DartLauncher.h` · `DartLauncher.cpp` (`ADartLauncher`) | `Source\AdventureGame`에 다트 발사기를 만들고, 쓰기 입력을 화면에 글자를 띄우는 동작에 연결했다 |
+| `ABP_FP_DartLauncher` | `ABP_FP_Pistol`을 복제해 `BP_AdventureCharacter`를 참조하게 했다 |
+| `IA_UseTool` | 눌렀을 때 발동하는 `Pressed` 트리거를 뒀다 |
+| `IMC_DartLauncher` | `IA_UseTool`에 `LeftMouseButton`과 `Gamepad_RightTriggerAxis`를 연결했다 |
+| `BP_DartLauncher` | 콘텐츠의 `Tools` 폴더에 블루프린트를 만들고, `SKM_Pistol`과 팔 · 몸의 애니메이션 및 도구 매핑을 지정했다 |
+| `DA_DartLauncher` | `tool_001`의 종류를 `Tool`로 정하고 `SM_Pistol`과 `BP_DartLauncher`를 지정했다 |
+| `DT_ToolData` | `ItemData` 형식의 `tool_001` 줄이 `DA_DartLauncher`를 가리키게 했다 |
+| `BP_AdventureCharacter` | `UseAction`에 `IA_UseTool`을 지정했다 |
+| `Lvl_FirstPerson`의 외부 액터 `2F79HH9LUFG2ZGDXU5SNPX` | 새 `BP_PickupBase` 인스턴스에 `tool_001`과 `DT_ToolData`를 지정했다 |
 
 </div>
 
@@ -124,6 +163,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | 네 번째 | 아이템 데이터 구조체, 데이터 에셋 클래스, 데이터 에셋 하나와 데이터 테이블 하나 | [5단계]({% link 05-unreal/docs/00.md %}#step-5) |
 | 다섯 번째 | 표를 읽어 겉모습을 입는 픽업 액터, 겹침 감지, 숨기고 타이머로 다시 나타나기, 블루프린트로 만들어 레벨에 놓기 | [6단계]({% link 05-unreal/docs/00.md %}#step-6) |
 | 여섯 번째 | 앞의 두 증상(픽업이 안 보임 · 안 사라짐)을 고친 뒤, 남은 차이를 영어판 「Complete Code」에 맞춤: 겹침 등록을 한 번만, `ItemBase`를 느슨한 참조로, 빈 줄 · 빈 카드면 일찍 끝내기, 메시를 루트로, 구는 폰하고만, 몸 메시의 애니메이션과 그림자, 블루프린트에 보이기 | [영어판에 맞춘 것]({% link 05-unreal/docs/00.md %}#english-match) |
+| 일곱 번째 | 픽업의 에디터 갱신, 아이템 정의 복사, 도구 인벤토리와 손에 장착하기, 다트 발사기의 쓰기 입력 연결 | [7단계]({% link 05-unreal/docs/00.md %}#step-7) |
 
 </div>
 

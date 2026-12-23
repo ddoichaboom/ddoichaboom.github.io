@@ -15,6 +15,17 @@ pre,
 kbd,
 .text-mono {
   font-family: "D2Coding", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  -moz-tab-size: 4;
+  tab-size: 4; // 코드의 탭은 4칸으로 그린다
+}
+
+// diff 코드 상자: 더한 줄은 초록 배경, 뺀 줄은 빨강 배경 (+ · - 기호는 그대로 둔다)
+@if $color-scheme == dark {
+  .highlight .gi { color: #aff5b4; background-color: #033a16; }
+  .highlight .gd { color: #ffdcd7; background-color: #67060c; }
+} @else {
+  .highlight .gi { color: #044f1e; background-color: #dafbe1; }
+  .highlight .gd { color: #82071e; background-color: #ffebe9; }
 }
 
 .main-content {
