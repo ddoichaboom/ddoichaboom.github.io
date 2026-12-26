@@ -28,6 +28,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 - 레벨의 도구 픽업에 닿으면 캐릭터가 권총을 들고 팔과 몸의 애니메이션을 바꾼다.
 - 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 `Using the dart launcher!`가 보인다.
 - 에디터에서 픽업의 번호와 표를 넣으면 픽업이 바로 그 아이템의 모양을 입는다.
+- 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 폼 다트가 나가고, 벽에 튕기며, 시간이 지나면 사라진다.
 
 </div>
 
@@ -93,6 +94,15 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 
 도구 입력이 흐르는 길
     입력  →  UseAction ( Triggered )  →  Use()
+
+발사체의 상속 ( 왼쪽이 기반(부모), 오른쪽이 파생(자식) )
+    AActor  ←  AFirstPersonProjectile ( C++ )  ←  AFoamDart ( C++ )  ←  BP_FoamDart ( 블루프린트 )
+
+조준점을 주는 길
+    ADartLauncher::Use()  →  OwningCharacter->GetCameraTargetLocation()  →  카메라 앞으로 선 긋기  →  닿은 자리 또는 선의 끝
+
+발사기가 발사체를 만드는 길
+    ADartLauncher::Use()  →  Muzzle 위치와 조준점으로 방향 계산  →  SpawnActor( ProjectileClass = BP_FoamDart )
 ```
 
 - 기능은 C++ 클래스에 쓰고, 어떤 에셋을 쓸지는 그것을 상속한 블루프린트에서 고른다.
@@ -148,6 +158,12 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `DT_ToolData` | `ItemData` 형식의 `tool_001` 줄이 `DA_DartLauncher`를 가리키게 했다 |
 | `BP_AdventureCharacter` | `UseAction`에 `IA_UseTool`을 지정했다 |
 | `Lvl_FirstPerson`의 외부 액터 `2F79HH9LUFG2ZGDXU5SNPX` | 새 `BP_PickupBase` 인스턴스에 `tool_001`과 `DT_ToolData`를 지정했다 |
+| `FirstPersonProjectile.h` · `.cpp` (`AFirstPersonProjectile`) | 충돌 구체, 메시, 발사체 이동 컴포넌트를 만들어 붙이고, 속력 · 튕김 · 수명을 정하고, 물리 물체에 맞으면 힘을 주고 사라지는 `OnHit()`을 뒀다 |
+| `FoamDart.h` · `.cpp` (`AFoamDart`) | `AFirstPersonProjectile`의 파생(자식) 클래스. 마법사가 만든 그대로다 |
+| `AdventureCharacter.h` · `.cpp` (`AAdventureCharacter`, 발사) | `GetCameraTargetLocation()`으로 카메라가 바라보는 위치를 돌려준다 |
+| `DartLauncher.h` · `.cpp` (`ADartLauncher`, 발사) | 발사할 클래스를 고르는 `ProjectileClass`를 두고, `Use()`에서 총구 앞에 발사체를 만든다 |
+| `BP_FoamDart` (블루프린트) | `AFoamDart`를 상속하고 메시 `SM_FoamBullet`을 Z로 90도 돌려 지정했다 |
+| `BP_DartLauncher` (발사) | `Projectile Class`에 `BP_FoamDart`를 지정했다 |
 
 </div>
 
@@ -164,6 +180,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | 다섯 번째 | 표를 읽어 겉모습을 입는 픽업 액터, 겹침 감지, 숨기고 타이머로 다시 나타나기, 블루프린트로 만들어 레벨에 놓기 | [6단계]({% link 05-unreal/docs/00.md %}#step-6) |
 | 여섯 번째 | 앞의 두 증상(픽업이 안 보임 · 안 사라짐)을 고친 뒤, 남은 차이를 영어판 「Complete Code」에 맞춤: 겹침 등록을 한 번만, `ItemBase`를 느슨한 참조로, 빈 줄 · 빈 카드면 일찍 끝내기, 메시를 루트로, 구는 폰하고만, 몸 메시의 애니메이션과 그림자, 블루프린트에 보이기 | [영어판에 맞춘 것]({% link 05-unreal/docs/00.md %}#english-match) |
 | 일곱 번째 | 픽업의 에디터 갱신, 아이템 정의 복사, 도구 인벤토리와 손에 장착하기, 다트 발사기의 쓰기 입력 연결 | [7단계]({% link 05-unreal/docs/00.md %}#step-7) |
+| 여덟 번째 | 발사체 클래스와 폼 다트, 카메라가 바라보는 위치 구하기, 총구에서 다트 쏘기 | [8단계]({% link 05-unreal/docs/00.md %}#step-8) |
 
 </div>
 

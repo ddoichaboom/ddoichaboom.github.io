@@ -15,7 +15,7 @@ nav_order: 0
 | [C++]({% link 02-cpp/index.md %}) | [오버라이딩 · 가상 함수 · 추상 클래스]({% link 02-cpp/08.md %}) | 3 / 11 |
 | [CS · 디자인 패턴]({% link 03-cs-patterns/index.md %}) | [함수 호출과 스택]({% link 03-cs-patterns/cs/02.md %}) | 2 / 14 |
 | [자체 엔진]({% link 04-engine/index.md %}) | [창 크기 맞추기]({% link 04-engine/build/04.md %}) | 4 / 20 |
-| [언리얼]({% link 05-unreal/index.md %}) | [시작하기]({% link 05-unreal/docs/00.md %}) (튜토리얼 7단계까지) | 0 / 16 |
+| [언리얼]({% link 05-unreal/index.md %}) | [시작하기]({% link 05-unreal/docs/00.md %}) (튜토리얼 8단계까지) | 0 / 16 |
 | [AI 활용]({% link 06-ai/index.md %}) | 시작 전 | 0 / 2 |
 | [네트워크]({% link 07-network/index.md %}) | 시작 전 | 0 / 8 |
 | [디버깅]({% link 08-debugging/index.md %}) | 시작 전 | 0 / 7 |
