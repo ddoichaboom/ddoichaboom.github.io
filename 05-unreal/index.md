@@ -28,7 +28,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 - 레벨의 도구 픽업에 닿으면 캐릭터가 권총을 들고 팔과 몸의 애니메이션을 바꾼다.
 - 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 `Using the dart launcher!`가 보인다.
 - 에디터에서 픽업의 번호와 표를 넣으면 픽업이 바로 그 아이템의 모양을 입는다.
-- 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 폼 다트가 나가고, 벽에 튕기며, 시간이 지나면 사라진다.
+- 권총을 든 뒤 마우스 왼쪽 버튼을 누르면 폼 다트가 나가고, 벽에 튕기며, 정한 시간(지금 2초)이 지나면 사라진다.
 
 </div>
 
@@ -158,11 +158,11 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `DT_ToolData` | `ItemData` 형식의 `tool_001` 줄이 `DA_DartLauncher`를 가리키게 했다 |
 | `BP_AdventureCharacter` | `UseAction`에 `IA_UseTool`을 지정했다 |
 | `Lvl_FirstPerson`의 외부 액터 `2F79HH9LUFG2ZGDXU5SNPX` | 새 `BP_PickupBase` 인스턴스에 `tool_001`과 `DT_ToolData`를 지정했다 |
-| `FirstPersonProjectile.h` · `.cpp` (`AFirstPersonProjectile`) | 충돌 구체, 메시, 발사체 이동 컴포넌트를 만들어 붙이고, 속력 · 튕김 · 수명을 정하고, 물리 물체에 맞으면 힘을 주고 사라지는 `OnHit()`을 뒀다 |
+| `FirstPersonProjectile.h` · `.cpp` (`AFirstPersonProjectile`) | 충돌 구체, 메시, 발사체 이동 컴포넌트를 만들어 붙이고, 속력 · 튕김을 정하고, `BeginPlay()`에서 `Projectile Lifespan` 칸의 값으로 수명을 정하고, 물리 물체에 맞으면 힘을 주고 사라지는 `OnHit()`을 뒀다 |
 | `FoamDart.h` · `.cpp` (`AFoamDart`) | `AFirstPersonProjectile`의 파생(자식) 클래스. 마법사가 만든 그대로다 |
 | `AdventureCharacter.h` · `.cpp` (`AAdventureCharacter`, 발사) | `GetCameraTargetLocation()`으로 카메라가 바라보는 위치를 돌려준다 |
 | `DartLauncher.h` · `.cpp` (`ADartLauncher`, 발사) | 발사할 클래스를 고르는 `ProjectileClass`를 두고, `Use()`에서 총구 앞에 발사체를 만든다 |
-| `BP_FoamDart` (블루프린트) | `AFoamDart`를 상속하고 메시 `SM_FoamBullet`을 Z로 90도 돌려 지정했다 |
+| `BP_FoamDart` (블루프린트) | `AFoamDart`를 상속하고 메시 `SM_FoamBullet`을 Z로 90도 돌려 지정했다. `Projectile Lifespan`은 2.0이다 |
 | `BP_DartLauncher` (발사) | `Projectile Class`에 `BP_FoamDart`를 지정했다 |
 
 </div>
@@ -181,6 +181,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | 여섯 번째 | 앞의 두 증상(픽업이 안 보임 · 안 사라짐)을 고친 뒤, 남은 차이를 영어판 「Complete Code」에 맞춤: 겹침 등록을 한 번만, `ItemBase`를 느슨한 참조로, 빈 줄 · 빈 카드면 일찍 끝내기, 메시를 루트로, 구는 폰하고만, 몸 메시의 애니메이션과 그림자, 블루프린트에 보이기 | [영어판에 맞춘 것]({% link 05-unreal/docs/00.md %}#english-match) |
 | 일곱 번째 | 픽업의 에디터 갱신, 아이템 정의 복사, 도구 인벤토리와 손에 장착하기, 다트 발사기의 쓰기 입력 연결 | [7단계]({% link 05-unreal/docs/00.md %}#step-7) |
 | 여덟 번째 | 발사체 클래스와 폼 다트, 카메라가 바라보는 위치 구하기, 총구에서 다트 쏘기 | [8단계]({% link 05-unreal/docs/00.md %}#step-8) |
+| 아홉 번째 | 다트의 수명을 `BeginPlay()`에서 정하게 바꾸고 `BP_FoamDart`의 `Projectile Lifespan`을 2.0으로 정하기 | [다트의 수명]({% link 05-unreal/docs/10.md %}#lifespan) |
 
 </div>
 
