@@ -14,7 +14,7 @@ nav_order: 0
 | [코딩 테스트]({% link 01-coding-test/index.md %}) | [풀이 형식과 복잡도 · 정수 범위]({% link 01-coding-test/cpp/01.md %}), [pair · auto · 람다 정렬]({% link 01-coding-test/cpp/03.md %}) | 0 / 13 |
 | [C++]({% link 02-cpp/index.md %}) | [매크로와 인라인 · 캐스팅 연산자]({% link 02-cpp/09.md %}) (시작 전) | 4 / 11 |
 | [CS · 디자인 패턴]({% link 03-cs-patterns/index.md %}) | [함수 호출과 스택]({% link 03-cs-patterns/cs/02.md %}) | 2 / 14 |
-| [자체 엔진]({% link 04-engine/index.md %}) | [ImGui 붙이기]({% link 04-engine/build/05.md %}) | 5 / 21 |
+| [자체 엔진]({% link 04-engine/index.md %}) | [타이머와 첫 패널]({% link 04-engine/build/06.md %}) | 6 / 22 |
 | [언리얼]({% link 05-unreal/index.md %}) | [C++로 프로그래밍하기]({% link 05-unreal/docs/10.md %}) ([시작하기]({% link 05-unreal/docs/00.md %})의 튜토리얼 8단계까지 끝) | 0 / 16 |
 | [AI 활용]({% link 06-ai/index.md %}) | 시작 전 | 0 / 2 |
 | [네트워크]({% link 07-network/index.md %}) | 시작 전 | 0 / 8 |
