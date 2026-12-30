@@ -127,7 +127,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | `AdventureCharacter.cpp`의 `BeginPlay()` | 팔과 몸 메시를 누구에게 보일지 정하고, 몸 메시가 그림자를 드리우게 하고, 팔과 몸 메시에 같은 애니메이션을 지정하고, 매핑 컨텍스트를 등록한다 |
 | `AdventureCharacter.cpp`의 `SetupPlayerInputComponent()` | 이동 · 점프(누른 순간과 뗀 순간) · 시점 액션을 함수에 연결하는 네 줄 |
 | `AdventureCharacter.cpp`의 `Move()` · `Look()` | 입력 값 두 개를 이동 방향과 시점 회전으로 바꾼다 |
-| `Data\ItemData.h` (`EItemType` · `FItemText` · `FItemData`) | 아이템의 종류 열거체, 이름과 설명 구조체, 데이터 테이블의 한 줄이 되는 구조체(ID · 종류 · 글자 · 데이터 에셋 포인터) |
+| `Data\ItemData.h` (`EItemType` · `FItemText` · `FItemData`) | 아이템의 종류 열거체, 이름과 설명 구조체, 데이터 테이블의 한 줄이 되는 구조체(ID · 종류 · 글자 · 데이터 에셋 포인터). 종류의 초기값은 `Tool`이다 |
 | `Data\ItemData.h`의 `FItemData` · `FItemText` (영어판에 맞춤) | 구조체를 `BlueprintType`으로, 속성에 `BlueprintReadOnly`를 더하고, `ItemBase`를 `TSoftObjectPtr`로 바꿨다 |
 | `ItemDefinition.h` (`UItemDefinition`) | 데이터 에셋의 틀. ID · 종류 · 글자와, 경로로만 들고 있는 스태틱 메시 |
 | `PickupBase.h` (`APickupBase`) | 번호 · 표 · 카드 · 메시 컴포넌트 · 구 · 다시 나타나는 설정(`bShouldRespawn` · `RespawnTime`) · 타이머 손잡이, `InitializePickup()` · `OnSphereBeginOverlap()` 선언 |
@@ -182,6 +182,7 @@ Unreal Engine 5의 C++ 게임플레이 · 애니메이션 · AI를 정리합니�
 | 일곱 번째 | 픽업의 에디터 갱신, 아이템 정의 복사, 도구 인벤토리와 손에 장착하기, 다트 발사기의 쓰기 입력 연결 | [7단계]({% link 05-unreal/docs/00.md %}#step-7) |
 | 여덟 번째 | 발사체 클래스와 폼 다트, 카메라가 바라보는 위치 구하기, 총구에서 다트 쏘기 | [8단계]({% link 05-unreal/docs/00.md %}#step-8) |
 | 아홉 번째 | 다트의 수명을 `BeginPlay()`에서 정하게 바꾸고 `BP_FoamDart`의 `Projectile Lifespan`을 2.0으로 정하기 | [다트의 수명]({% link 05-unreal/docs/10.md %}#lifespan) |
+| 열 번째 | 다트를 세 가지 포인터로 기억해 보는 실험과 클래스 사슬 · `Cast` 실험(끝난 뒤 걷어 냄), `FItemData`의 `ItemType`에 초기값 정하기 | [객체의 수명]({% link 05-unreal/docs/10.md %}#lifetime), [포인터 세 가지]({% link 05-unreal/docs/10.md %}#pointers), [Cast]({% link 05-unreal/docs/10.md %}#cast) |
 
 </div>
 
